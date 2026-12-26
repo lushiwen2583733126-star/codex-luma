@@ -14,7 +14,7 @@
 <div id=controls></div><button id=clear hidden>移除前景</button>
 <hr><div class=row><button id=save>☆ 收藏</button><button id=restore>恢复原生</button></div>
 <div style="display:flex;margin-top:12px"><button class=primary id=apply>应用到 Codex</button></div><p id=note role=status>只在点击应用后更改桌面。</p></aside></main>
-<footer><small>仅本机保存 · 下次用桌面「Codex 龙娘版」启动可沿用壁纸</small><a href="https://dreamskin.cc" target="_blank" rel="noreferrer">浏览社区壁纸 ↗</a></footer>
+<footer><small>仅本机保存 · 下次用桌面「Codex Luma」启动可沿用壁纸</small><a href="https://dreamskin.cc" target="_blank" rel="noreferrer">浏览社区壁纸 ↗</a></footer>
 <script>
 const $=s=>document.querySelector(s), note=m=>$('#note').textContent=m
 async function api(op,t=null){
@@ -65,7 +65,7 @@ function art(colors,j){
 ;[['月下藤','15132f','7164aa','edacbd','45396a'],['松间雾','092131','397786','9cd9bb','174765'],['落日橘','361b35','ae5063','ffc284','6d3341']].forEach(([name,...colors],j)=>{
  const bg=art(colors.map(v=>'#'+v),j),b=document.createElement('button');b.textContent=name;b.style.backgroundImage='url('+bg+')';b.onclick=()=>{t={...initial,name,bg};render(true)};$('.tiles').append(b);if(!j)b.click()
 })
-api('dragon').then(d=>{
+api('default').then(d=>{
  const b=document.createElement('button');b.textContent=d.name;b.style.backgroundImage='linear-gradient(transparent,#34255988),url('+d.bg+')';b.onclick=()=>{t={...d};render(true)};$('.tiles').prepend(b);b.click()
 })
 function pick(accept,fn){

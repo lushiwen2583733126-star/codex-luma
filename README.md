@@ -4,6 +4,16 @@
 
 Codex Luma 是面向 Windows Codex 桌面端的非官方社区辅助工具，把本地主题管理、桌面托盘监控、输入框用量展示和用量分析整合在一起。它不替代 Codex，不增加账户可用额度。
 
+## 截图
+
+<!--
+截图放在 docs/screenshots/ 下，补齐后删掉这段注释，并取消下面图片行的注释。
+建议准备三张：主题效果、输入框用量条、托盘独立统计窗口。
+![主题效果](docs/screenshots/theme.png)
+![输入框用量](docs/screenshots/composer.png)
+![托盘统计窗口](docs/screenshots/tray.png)
+-->
+
 ## 功能
 
 - **主题与壁纸**：本地图片、视频壁纸、自定义前景与遮罩，收藏主题，窗口重新加载时恢复已选主题，也可一键恢复原生界面。

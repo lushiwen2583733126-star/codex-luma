@@ -2,9 +2,9 @@ import {locate,connect,apply,restore} from './skin.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 export const current=path.join(process.env.LOCALAPPDATA,'LumaSkin','current.json')
-export const dragon=()=>({name:'Luma · 暮色',bg:'data:image/png;base64,'+fs.readFileSync(new URL('default.png',import.meta.url)).toString('base64'),fg:'',x:29,y:0,shade:45,safe:37,blur:0,size:75,opacity:90,speed:100})
+export const defaultTheme=()=>({name:'Luma · 暮色',bg:'data:image/png;base64,'+fs.readFileSync(new URL('default.png',import.meta.url)).toString('base64'),fg:'',x:29,y:0,shade:45,safe:37,blur:0,size:75,opacity:90,speed:100})
 export async function change(mode){
- if(mode==='restore')disableSkin(); const theme=mode==='restore'?null:mode==='last'&&fs.existsSync(current)?JSON.parse(fs.readFileSync(current)):dragon()
+ if(mode==='restore')disableSkin(); const theme=mode==='restore'?null:mode==='last'&&fs.existsSync(current)?JSON.parse(fs.readFileSync(current)):defaultTheme()
  for(const url of await locate()){
   const c=await connect(url)
   try{

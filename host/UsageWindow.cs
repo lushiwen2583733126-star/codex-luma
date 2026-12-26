@@ -56,7 +56,7 @@ public sealed class UsageWindow : Form {
     public UsageWindow(){
         AutoScaleMode=AutoScaleMode.None;
         FormBorderStyle=FormBorderStyle.FixedToolWindow;
-        Text="Codex 龙娘版   ·   独立统计";
+        Text="Codex Luma   ·   独立统计";
         ShowInTaskbar=false;TopMost=true;
         StartPosition=FormStartPosition.Manual;
         BackColor=Color.White;Font=normal;

@@ -3,14 +3,13 @@ import {existsSync,statSync,appendFileSync,renameSync,writeFileSync,mkdirSync} f
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {createCodexQuotaReader} from './quota/reader.mjs';
-import {queryTrial,promoEnd} from './quota/skydive.mjs';
 import {activity,recentSnapshot} from './quota/session.mjs';
 import {History,dayKey} from './quota/history.mjs';
 import {Analytics} from './quota/analytics.mjs';
 import {Injector} from './injector/cdp.mjs';
-import {current as themeFile,disabled,dragon} from '../codex.mjs';
+import {current as themeFile,disabled,defaultTheme} from '../codex.mjs';
 import {readFileSync} from 'node:fs';
-// Statistics state lives next to the wallpaper settings of 龙娘版.
+// Statistics state lives next to the wallpaper settings of Codex Luma.
 const dir=join(process.env.LOCALAPPDATA,'LumaSkin','stats');
 mkdirSync(dir,{recursive:true});
 // Wallpaper: re-applied to every new or reloaded window unless restored to the native look.
@@ -18,7 +17,7 @@ const skin={
   enabled:()=>!existsSync(disabled),
   theme(){
     if(existsSync(themeFile)){try{return JSON.parse(readFileSync(themeFile,'utf8'))}catch(e){log('theme '+e.name)}}
-    return dragon();
+    return defaultTheme();
   }
 };
 const path=join(dir,'watchdog.log'),status=join(dir,'status.json');
@@ -48,17 +47,7 @@ function refreshHistory(){
     history={error:'本机历史暂不可读'};
   }
 }
-let sky={state:'loading'},checking=false,nextSky=0;
-function refreshSky(){
-  if(Date.now()>=promoEnd){sky={state:'unavailable'};return}
-  if(checking||Date.now()<nextSky)return;
-  checking=true;
-  queryTrial().then(result=>{sky=result},()=>{sky={state:'offline'}}).finally(()=>{
-    checking=false;
-    nextSky=Date.now()+(sky.state==='trial'?60000:300000);
-  });
-}
-function current(){return {...quota.current(),history,sky}}
+function current(){return {...quota.current(),history}}
 let latest=null,signature='',stopped=false,pending=null,working=false,wasActive=false,port=0;
 let lastWrite=0,previousPayload='';
 function report(data){
@@ -82,18 +71,16 @@ async function handle(m){
   if(m.port!==port||!m.active){await injector.stop(!!m.standalone);port=m.port||0}
   if(!m.active){
     wasActive=false;
-    sky={state:'loading'};nextSky=0;
     if(latest?.phase!=='waiting'||Date.now()-latest.updated>60000)report({phase:'waiting',port:0,updated:Date.now()});
     return;
   }
-  refreshSky();
   refreshHistory();
   const state={port,phase:m.standalone?'standalone':port?'attaching':'ordinary',busy:activity(),quota:current()};
   if(!port)state.recent=recentSnapshot();
   // The reader rate-limits itself: rollout scans every 60 s, app-server at most every 3 min.
   if(!wasActive||Date.now()>=state.quota.nextAt){
     quota.read().then(value=>{
-      if(!stopped&&latest?.quota&&wasActive)report({...latest,quota:{...value,history,sky}});
+      if(!stopped&&latest?.quota&&wasActive)report({...latest,quota:{...value,history}});
     }).catch(e=>log('refresh '+e.message));
   }
   wasActive=true;
