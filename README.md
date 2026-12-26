@@ -6,13 +6,9 @@ Codex Luma 是面向 Windows Codex 桌面端的非官方社区辅助工具，把
 
 ## 截图
 
-<!--
-截图放在 docs/screenshots/ 下，补齐后删掉这段注释，并取消下面图片行的注释。
-建议准备三张：主题效果、输入框用量条、托盘独立统计窗口。
-![主题效果](docs/screenshots/theme.png)
-![输入框用量](docs/screenshots/composer.png)
-![托盘统计窗口](docs/screenshots/tray.png)
--->
+![主题管理页：内置月下藤主题与实时预览](docs/screenshots/theme.png)
+
+截图来自公开版实际运行的主题管理页，展示内置壁纸与可调参数；中心区域为工具自带的模拟预览，不包含个人壁纸、对话或账号数据。
 
 ## 功能
 
@@ -41,7 +37,7 @@ Codex Luma 是面向 Windows Codex 桌面端的非官方社区辅助工具，把
 
 ## 测试
 
-`node --test stats/test/estimate.test.mjs stats/test/pricing.test.mjs` 运行纯逻辑回归测试。当前候选已通过 14 项测试、默认主题格式检查与本机独立编译。尚未在全新用户配置或其它 Windows 设备完成端到端验证；首次公开发布前需要由维护者确认实际使用体验。
+`node --test stats/test/estimate.test.mjs stats/test/pricing.test.mjs` 运行纯逻辑回归测试。已在 Windows x64、Node.js 26.13.1 环境运行原版 `build.ps1`，成功构建托盘程序（.NET Framework C# 编译器）；14 项逻辑测试及 17 个 JavaScript 模块语法检查通过。已用隔离状态验证托盘与独立统计窗口标题、主题服务的默认主题与收藏接口，并实际打开主题管理页确认预览及内置壁纸切换。尚未在全新登录账号或其他 Windows 设备完成桌面注入的端到端验证；请根据实际 Codex 版本反馈兼容性问题。
 
 ## 致谢与第三方授权
 
