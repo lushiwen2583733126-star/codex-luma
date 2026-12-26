@@ -1,0 +1,10 @@
+node.path
+CodexLuma.exe
+*.bak
+*.sqlite*
+*.log
+*.tmp
+status.json
+current.json
+themes/
+node_modules/

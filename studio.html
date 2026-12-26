@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luma · 私人主题室</title>
+<style>
+*{box-sizing:border-box}body{background:#101115;color:#eeedf3;font:14px "Microsoft YaHei UI",sans-serif;margin:auto;padding:30px 4%;max-width:1480px}header,footer,.row,label{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:28px}b{font-size:24px;letter-spacing:2px}i{color:#bbabff;font-style:normal}small,#state,p{color:#aaaab7;font-size:12px}main{display:grid;grid-template-columns:minmax(0,1fr) 326px;gap:26px}aside,.box{background:#1a1b21;border:1px solid #2c2d35;border-radius:18px;padding:20px}h3{margin:0 0 14px;font-size:15px;font-weight:500}button,input{font:inherit;color:inherit;border:1px solid #383941;background:#25262e;padding:10px 14px;border-radius:10px;min-width:0}button{cursor:pointer}button:hover{border-color:#bbabff;color:white}button.primary{background:#c4b5ff;color:#201831;border:0;font-weight:bold;flex:1}button:disabled{opacity:.55}input[type=range]{width:54%;padding:0;accent-color:#beadff}label{margin:15px 0;font-size:13px}output{width:40px;text-align:right;color:#c6bafa;font:12px monospace}hr{border:none;border-top:1px solid #32323c;margin:19px 0}
+#scene{aspect-ratio:16/10;position:relative;overflow:hidden;border-radius:18px;background:#181922;isolation:isolate;color:#fff}#scene>*{position:absolute}video,#photo,#veil{width:100%;height:100%;object-fit:cover;inset:0}#figure{right:0;bottom:0;max-width:70%;object-position:right bottom;object-fit:contain}nav{inset:0 76% 0 0;background:#080a1726;border-right:1px solid #ffffff17;padding:4%;font-size:clamp(10px,1vw,14px);line-height:2.8}article{left:24%;right:0;top:41%;text-align:center;font-size:clamp(17px,2vw,33px)}#compose{bottom:14%;left:34%;right:10%;border:1px solid #ffffff32;background:#17182670;border-radius:20px;padding:3%;font-size:13px;color:#eee}#compose span{float:right}#scene small{bottom:3%;right:3%;color:#ffffffad}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tiles button{height:82px;text-align:left;padding-top:44px;text-shadow:0 1px 6px black;background-size:cover}.box{margin-top:18px}.row>*{flex:1}#note{color:#cdc3fc;min-height:18px}#saved .row{margin-top:8px}#saved button:first-child{flex:6;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#name{width:100%}footer{margin-top:18px}a{color:#bcaaff;text-decoration:none}@media(max-width:870px){main{display:block}aside{margin-top:18px}}
+</style>
+<header><div><b><i>◈</i> Luma</b>　私人主题室</div><div id=state>正在检查桌面窗口…</div></header>
+<main><section>
+<div id=scene><img id=photo alt=""><video muted loop playsinline hidden></video><img id=figure alt="" hidden><div id=veil></div><nav>＋ 新对话<br>⌕ 搜索<br>◇ 项目<br><br>最近对话</nav><article>今天想做点什么？</article><div id=compose>输入消息… <span>↑</span></div><small>模拟预览 · 实际颜色跟随 Codex</small></div>
+<div class=box><h3>内置壁纸</h3><div class=tiles></div></div>
+<div class=box><div class=row><h3>我的收藏</h3><button id=load>导入主题</button><button id=export>导出主题</button></div><div id=saved></div></div>
+</section>
+<aside><h3>编辑主题</h3><input id=name maxlength=40 aria-label="名称"><p>PNG、JPEG、WebP ≤ 12 MB<br>MP4、WebM ≤ 96 MB</p>
+<div class=row><button id=bg>更换壁纸</button><button id=fg>添加前景</button></div>
+<div id=controls></div><button id=clear hidden>移除前景</button>
+<hr><div class=row><button id=save>☆ 收藏</button><button id=restore>恢复原生</button></div>
+<div style="display:flex;margin-top:12px"><button class=primary id=apply>应用到 Codex</button></div><p id=note role=status>只在点击应用后更改桌面。</p></aside></main>
+<footer><small>仅本机保存 · 下次用桌面「Codex 龙娘版」启动可沿用壁纸</small><a href="https://dreamskin.cc" target="_blank" rel="noreferrer">浏览社区壁纸 ↗</a></footer>
+<script>
+const $=s=>document.querySelector(s), note=m=>$('#note').textContent=m
+async function api(op,t=null){
+ const r=await fetch('/'+op,{method:'POST',headers:{'X-Luma':'API_TOKEN'},body:JSON.stringify(t)})
+ if(!r.ok)throw Error('请重新打开管理器')
+ const v=await r.json();if(v.error)throw Error(v.error);return v
+}
+window.onunhandledrejection=e=>note(e.reason.message)
+const initial={x:50,y:50,shade:38,safe:24,blur:0,size:76,opacity:90,speed:100,fg:''}
+let t, movie=$('video')
+for(let [k,n,max,min] of [['x','水平焦点'],['y','垂直焦点'],['shade','底色浓度'],['safe','文字保护'],['blur','毛玻璃',20],['speed','播放速度',200,25],['size','前景高度'],['opacity','前景浓度']]){
+ const l=document.createElement('label')
+ l.innerHTML=n+'<input type=range id="'+k+'" min="'+(min||0)+'" max="'+(max||100)+'"><output></output>'
+ $('#controls').append(l);l.querySelector('input').oninput=e=>{t[k]=+e.target.value;render()}
+}
+function render(reload=false){
+ const video=t.bg.startsWith('data:video')
+ if(reload){
+ $('#name').value=t.name;movie.pause();movie.removeAttribute('src');movie.load();movie.hidden=!video;$('#photo').hidden=video
+ if(video){movie.src=t.bg;movie.play().catch(()=>note('视频无法播放，请检查编码'))}else $('#photo').src=t.bg
+ $('#figure').hidden=!t.fg;if(t.fg)$('#figure').src=t.fg;else $('#figure').removeAttribute('src')
+ }
+ for(let r of document.querySelectorAll('input[type=range]')){
+ r.value=t[r.id];r.nextElementSibling.value=r.value+(r.id==='blur'?'px':'%')
+ r.parentElement.style.display=(r.id==='speed'&&!video||['size','opacity'].includes(r.id)&&!t.fg)?'none':'flex'
+ }
+ $('#clear').hidden=!t.fg;movie.playbackRate=t.speed/100
+ movie.style.objectPosition=$('#photo').style.objectPosition=t.x+'% '+t.y+'%'
+ $('#figure').style.height=t.size+'%';$('#figure').style.opacity=t.opacity/100
+ let c='rgb(24 25 34 / '+t.safe/100+')'
+ $('#veil').style.background='linear-gradient(90deg,transparent 10%,'+c+' 44%,'+c+' 64%,transparent 96%),rgb(24 25 34 / '+t.shade/100+')'
+ $('#veil').style.backdropFilter='blur('+t.blur+'px)'
+}
+$('#name').oninput=e=>t.name=e.target.value
+function art(colors,j){
+ const a=document.createElement('canvas');a.width=1920;a.height=1200;const c=a.getContext('2d')
+ let g=c.createLinearGradient(0,0,0,1200);colors.forEach((v,i)=>g.addColorStop(i/3,v));c.fillStyle=g;c.fillRect(0,0,1920,1200)
+ let x=1450-j*430,y=376+j*47
+ g=c.createRadialGradient(x,y,42,x,y,430);g.addColorStop(0,'#fff4cf99');g.addColorStop(1,'#fff4cf00');c.fillStyle=g;c.fillRect(0,0,1920,1200)
+ c.fillStyle='#fff6df';c.beginPath();c.arc(x,y,79,0,7);c.fill()
+ for(let i=0;i<380;i++){c.globalAlpha=(i%7)/9;c.fillRect((i*1297)%1920,(i*i*47)%555,2,2)}
+ for(let i=0;i<7;i++){
+ c.globalAlpha=.32+i*.085;c.fillStyle=colors[0];c.beginPath();c.moveTo(0,1200)
+ for(let u=0;u<=1920;u+=2)c.lineTo(u,660+i*76+Math.sin(u/270+i+j)*104+Math.sin(u/88+i*7)*32+Math.sin(u/33+i)*9+Math.sin(u/8)*2)
+ c.lineTo(1920,1200);c.fill()}
+ return a.toDataURL('image/jpeg',.94)
+}
+;[['月下藤','15132f','7164aa','edacbd','45396a'],['松间雾','092131','397786','9cd9bb','174765'],['落日橘','361b35','ae5063','ffc284','6d3341']].forEach(([name,...colors],j)=>{
+ const bg=art(colors.map(v=>'#'+v),j),b=document.createElement('button');b.textContent=name;b.style.backgroundImage='url('+bg+')';b.onclick=()=>{t={...initial,name,bg};render(true)};$('.tiles').append(b);if(!j)b.click()
+})
+api('dragon').then(d=>{
+ const b=document.createElement('button');b.textContent=d.name;b.style.backgroundImage='linear-gradient(transparent,#34255988),url('+d.bg+')';b.onclick=()=>{t={...d};render(true)};$('.tiles').prepend(b);b.click()
+})
+function pick(accept,fn){
+ const input=document.createElement('input');input.type='file';input.accept=accept
+ input.onchange=async()=>{let f=input.files[0];if(f)await fn(f)};input.click()
+}
+for(let k of ['fg','bg'])$('#'+k).onclick=()=>pick('.png,.jpg,.jpeg,.webp'+(k==='bg'?',.mp4,.webm':''),async f=>{
+ if(f.size>(k==='bg'&&f.type.startsWith('video/')?96:12)*1048576)throw Error('文件过大')
+ const r=new FileReader();r.onload=async()=>{const next={...t,[k]:r.result};if(k==='bg')next.name=f.name.split('.')[0].slice(0,40);t=await api('check',next);render(true)};r.readAsDataURL(f)
+})
+$('#clear').onclick=()=>{t.fg='';render(true)}
+$('#load').onclick=()=>pick('.json',async f=>{if(f.size>155e6)throw Error('主题过大');t=await api('check',JSON.parse(await f.text()));render(true);note('主题已载入预览')})
+$('#export').onclick=async()=>{await api('check',t);let a=document.createElement('a');a.download=t.name+'.luma.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(t)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function list(){
+ const saved=$('#saved');saved.replaceChildren()
+ const items=await api('list')
+ if(!items.length)saved.innerHTML='<p>收藏后可在这里再次载入。</p>'
+ for(const item of items){
+ const row=document.createElement('div');row.className='row';row.innerHTML='<button></button><button>删除</button>'
+ row.firstChild.textContent=item.name;row.firstChild.onclick=async()=>{t=await api('load',item.id);render(true);note('收藏已载入预览')}
+ row.lastChild.onclick=async()=>{if(confirm('删除收藏「'+item.name+'」？')){note(await api('delete',item.id));list()}}
+ saved.append(row)
+ }}
+for(const op of ['save','apply','restore'])$('#'+op).onclick=async e=>{
+ const b=e.currentTarget;b.disabled=true;note('处理中…')
+ try{note(await api(op,op==='restore'?null:t));if(op==='save')await list()}finally{b.disabled=false}
+}
+list();api('status').then(s=>$('#state').textContent=s).catch(e=>$('#state').textContent=e.message)
+</script></html>
+

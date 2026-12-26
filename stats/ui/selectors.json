@@ -1,0 +1,17 @@
+{
+  "active": "[data-app-shell-active-page=\"true\"]",
+  "inactive": "[data-app-shell-active-page=\"false\"],[aria-hidden=\"true\"],[inert]",
+  "composer": ".composer-surface-chrome,[data-testid=\"composer\"],[class*=\"ComposerLayoutRoot\"]",
+  "editor": "textarea,[contenteditable=\"true\"]",
+  "thread": [
+    "data-above-composer-conversation-id",
+    "data-conversation-id",
+    "data-thread-id",
+    "data-response-update-thread",
+    "data-response-annotation-conversation"
+  ],
+  "selected": "[data-app-action-sidebar-thread-selected=\"true\"][data-app-action-sidebar-thread-id^=\"local:\"]",
+  "meter": "[role=\"img\"][aria-label],[role=\"progressbar\"][aria-label]",
+  "ring": "circle[stroke-dasharray][stroke-dashoffset]",
+  "surface": "data-rail-home-surface"
+}
