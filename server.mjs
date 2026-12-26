@@ -1,4 +1,4 @@
-import {dragon,current,disableSkin,disabled} from './codex.mjs'
+import {defaultTheme,current,disableSkin,disabled} from './codex.mjs'
 import {locate,connect,apply,restore,validate} from './skin.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
@@ -23,7 +23,7 @@ const server=http.createServer(async(req,res)=>{
   const chunks=[];let length=0
   for await(const buf of req){length+=buf.length;if(length>155e6)throw Error('文件过大');chunks.push(buf)}
   const t=JSON.parse(Buffer.concat(chunks).toString())
-  if(req.url==='/dragon')return send(dragon())
+  if(req.url==='/default')return send(defaultTheme())
   if(req.url==='/list')return send(fs.readdirSync(dir).filter(f=>/^[a-f0-9-]{36}\.json$/.test(f)).map(f=>{
     const fd=fs.openSync(path.join(dir,f),'r'),b=Buffer.alloc(1024)
     try{fs.readSync(fd,b);return {id:f,name:JSON.parse(b.toString().match(/^\{"name":("(?:[^"\\]|\\.)*")/)[1])}}catch{return null}finally{fs.closeSync(fd)}

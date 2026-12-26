@@ -362,23 +362,6 @@ function installComposer({version,bundleHash,selectors:s}){
     }
     if(quota?.blocked)a.push(el('div','warn','普通用量受限'));
     if(!rows.length||quota?.reason||offline)a.push(detail('额度状态',offline?'监视器离线':quota?.reason||(quota?'等待刷新':'查询中')));
-    const sky=now>=quota?.sky?.promoEnd?null:quota?.sky;
-    if(sky?.state==='trial'){
-      if(offline||now-sky.checkedAt>150000||now<sky.checkedAt||sky.reset&&sky.reset*1000<=now){
-        a.push(detail('Skydive 试用','等待刷新'));
-      }else{
-        const left=100-sky.used;
-        const mins=left===0?'0 分钟':sky.estimate<1?'不足 1 分钟':'约 '+sky.estimate+' 分钟';
-        const amount=sky.blocked?'当前受限':'剩余 '+pc(left)+' · '+mins;
-        const reset=!sky.willReset||(!sky.reset&&now+604800000>=sky.promoEnd)
-          ?time(sky.promoEnd)+' 活动结束'
-          :sky.reset?time(sky.reset*1000)+' 重置 · '+countdown(sky.reset*1000-now):'重置时间待确定';
-        a.push(detail('Skydive 试用',amount),meter(left,sky.blocked||left<=15?'warn':'accent'),
-          el('div','sub',reset+'  ·  '+clock(sky.checkedAt)+' 更新'));
-      }
-    }else if(sky&&sky.state!=='unavailable'){
-      a.push(detail('Skydive',({auth:'请检查登录',loading:'查询中',offline:'暂时无法查询',invalid:'数据异常'})[sky.state]||'等待刷新'));
-    }
     root.querySelector('.account').replaceChildren(...a);
     root.querySelector('.session').hidden=!id;
     root.querySelector('.no-session').hidden=!!id;

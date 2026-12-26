@@ -62,14 +62,10 @@ export async function apply(run,t){
  const rev=randomUUID(),video=t.bg.startsWith('data:video'),data=t.bg.split(',')[1]
  const media=video?{type:'video',mime:t.bg.split(';')[0].slice(5),size:Buffer.byteLength(data,'base64'),playbackRate:t.speed/100}:undefined
  const config={id:'luma',name:t.name,appearance:'auto',ui:'wallpaper-only',userTransparency:100-t.shade,media,wallpaperFraming:{mode:'cover',zoom:1,x:t.x/100,y:t.y/100}}
- const isDragon=t.name==='龙娘 · 回眸'&&!video
  const css=style+`
  html[data-dream-skin="active"][data-dream-ui="wallpaper-only"] body #root{
  background:linear-gradient(90deg,transparent 10%,rgb(from var(--color-surface,#181922) r g b / ${t.safe/100}) 44%,rgb(from var(--color-surface,#181922) r g b / ${t.safe/100}) 64%,transparent 96%),rgb(from var(--color-surface,#181922) r g b / ${t.shade/100}) !important;
  backdrop-filter:blur(${t.blur}px)!important}
- ${isDragon?`html[data-dream-skin="active"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--dream-skin-art) right top/cover no-repeat;mask-image:linear-gradient(90deg,transparent 70%,black 82%)}
-@media(max-aspect-ratio: 3/2){html[data-dream-skin="active"][data-dream-ui="wallpaper-only"] body #root{background-image:linear-gradient(90deg,transparent 19%,rgb(from var(--color-surface,#fff) r g b / ${t.safe/100}) 36%,rgb(from var(--color-surface,#fff) r g b / ${t.safe/100}) 79%,transparent 99%)!important}}
-html[data-dream-skin="active"][data-dream-shell="dark"] body #root{background-color:rgba(22,19,35,.83)!important}`:""}
  html[data-dream-skin="active"][data-dream-ui="wallpaper-only"] body #root [class*="ComposerLayoutBody"]{background:rgb(from var(--color-surface,#fff) r g b / .91)!important;box-shadow:0 0 0 1px #9678cd38,0 5px 22px #43306713!important}
  #codex-dream-skin-media{z-index:-2!important}
  #luma-figure{position:fixed;bottom:0;right:0;width:auto;height:${t.size}vh;max-width:70vw;object-fit:contain;object-position:right bottom;pointer-events:none;opacity:${t.opacity/100};z-index:-1}`

@@ -104,7 +104,7 @@ public sealed class ComposerTray : ApplicationContext {
     readonly NotifyIcon tray=new NotifyIcon();
     readonly System.Windows.Forms.Timer timer=new System.Windows.Forms.Timer();
     readonly ToolStripMenuItem summary=new ToolStripMenuItem("正在检查 Codex…");
-    readonly ToolStripMenuItem open=new ToolStripMenuItem("打开 Codex 龙娘版");
+    readonly ToolStripMenuItem open=new ToolStripMenuItem("打开 Codex Luma");
     readonly ToolStripMenuItem cancel=new ToolStripMenuItem("取消等待重启");
     readonly ToolStripMenuItem embeddedMode=new ToolStripMenuItem("输入框模式");
     readonly ToolStripMenuItem localMode=new ToolStripMenuItem("独立模式（免调试）");
@@ -179,7 +179,7 @@ public sealed class ComposerTray : ApplicationContext {
     }
     void Post(string text,bool prompt){
         notification=prompt;
-        tray.ShowBalloonTip(12000,"Codex 龙娘版",text,ToolTipIcon.Info);
+        tray.ShowBalloonTip(12000,"Codex Luma",text,ToolTipIcon.Info);
         Log(prompt?"ordinary-start notification requested":"notice "+text);
     }
     static long Millis(){return (DateTime.UtcNow.Ticks-621355968000000000L)/10000;}
@@ -224,7 +224,7 @@ public sealed class ComposerTray : ApplicationContext {
         var title="Codex · "+desc+(lines.Count>0?"\n"+lines[0]:"");
         tray.Text=title.Substring(0,Math.Min(title.Length,63));
         cancel.Visible=armedUntil>DateTime.UtcNow;
-        open.Text=standalone?"打开 Codex 和独立窗口":phase=="ordinary"?"以龙娘版重启…":"打开 Codex 龙娘版";
+        open.Text=standalone?"打开 Codex 和独立窗口":phase=="ordinary"?"以 Luma 模式重启…":"打开 Codex Luma";
     }
     static void EnableSkin(){try{if(File.Exists(disabledFlag))File.Delete(disabledFlag);}catch(IOException e){Log("skin flag "+e.Message);}}
     static void Shell(string file){
@@ -233,7 +233,7 @@ public sealed class ComposerTray : ApplicationContext {
     void Restore(){
         using(var p=Process.Start(StartInfo(node,"\""+Path.Combine(root,"run.mjs")+"\""))){
             bool ok=p.WaitForExit(30000)&&p.ExitCode==0;
-            Post(ok?"已恢复原生界面。点「打开 Codex 龙娘版」可重新启用壁纸。":"部分窗口未能恢复，请刷新 Codex 窗口。",false);
+            Post(ok?"已恢复原生界面。点「打开 Codex Luma」可重新启用壁纸。":"部分窗口未能恢复，请刷新 Codex 窗口。",false);
         }
     }
     void Activate(bool start){
@@ -253,8 +253,8 @@ public sealed class ComposerTray : ApplicationContext {
         guarding=true;
         try{
             if(!SafeToRestart())return;
-            if(MessageBox.Show("使用龙娘版（壁纸和输入框统计）需要正常退出 Codex。会先检查本地回合，确认空闲后才请求关闭窗口。\n\n如果 Codex 缩到托盘，请在其托盘菜单中选择退出。完全退出后 15 分钟内会自动重新打开。请先保存草稿。\n\n龙娘版会开启仅限本机访问的调试端口。继续吗？",
-                "Codex · 以龙娘版重启",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+            if(MessageBox.Show("使用 Luma 模式（壁纸和输入框统计）需要正常退出 Codex。会先检查本地回合，确认空闲后才请求关闭窗口。\n\n如果 Codex 缩到托盘，请在其托盘菜单中选择退出。完全退出后 15 分钟内会自动重新打开。请先保存草稿。\n\nLuma 模式会开启仅限本机访问的调试端口。继续吗？",
+                "Codex · 以 Luma 模式重启",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             path=Package("path");var ids=Owners(path);
             if(ids.Length==0){Activate(true);return;}
             if(FindPort(ids,candidates)!=0){Activate(false);return;}
@@ -267,7 +267,7 @@ public sealed class ComposerTray : ApplicationContext {
                     break;
                 }
             }
-            Post("已等待正常退出。如 Codex 仍在托盘，请选择退出。可在龙娘版托盘菜单取消等待。",false);
+            Post("已等待正常退出。如 Codex 仍在托盘，请选择退出。可在 Luma 托盘菜单取消等待。",false);
             next=DateTime.MinValue;
         }finally{guarding=false;}
     }
@@ -301,14 +301,14 @@ public sealed class ComposerTray : ApplicationContext {
             else if(active&&port==0){Activate(false);RequestRestart();}
             else Activate(!active);
         }else if(phase=="ordinary"&&++missing==2&&armedUntil<DateTime.UtcNow){
-            Post("普通启动也能在这里查看额度。点此可选择以龙娘版重启，启用壁纸和输入框统计。",true);
+            Post("普通启动也能在这里查看额度。点此可选择以 Luma 模式重启，启用壁纸和输入框统计。",true);
         }
         lastError="";
     }
     void Execute(Action f){
         try{f();}catch(Exception e){
             string msg=e.GetType().Name+" "+e.Message;
-            if(msg!=lastError){lastError=msg;Log(msg);summary.Text="检查失败，请查看 host.log";tray.Text="Codex 龙娘版 · 检查失败";}
+            if(msg!=lastError){lastError=msg;Log(msg);summary.Text="检查失败，请查看 host.log";tray.Text="Codex Luma · 检查失败";}
             next=DateTime.UtcNow.AddSeconds(10);
         }
     }
@@ -329,8 +329,8 @@ public sealed class ComposerTray : ApplicationContext {
         menu.Items.Add("切换壁纸…",null,(s,e)=>Execute(()=>Shell("Start.cmd")));
         menu.Items.Add("恢复原生界面",null,(s,e)=>Execute(()=>Restore()));
         menu.Items.Add("打开状态目录",null,(s,e)=>Process.Start("explorer.exe","\""+state+"\""));
-        menu.Items.Add("退出龙娘版监视器",null,(s,e)=>ExitThread());
-        tray.ContextMenuStrip=menu;tray.Text="Codex 龙娘版";
+        menu.Items.Add("退出 Codex Luma 监视器",null,(s,e)=>ExitThread());
+        tray.ContextMenuStrip=menu;tray.Text="Codex Luma";
         tray.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         tray.Visible=true;
         tray.MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)menu.Show(Cursor.Position);};
@@ -348,7 +348,7 @@ public sealed class ComposerTray : ApplicationContext {
     [STAThread]
     static int Main(string[] args){
         bool launch=args.Contains("--open"),stop=args.Contains("--stop");
-        // "Codex 龙娘版" always brings the wallpaper back, also when another instance is running.
+        // "Codex Luma" always brings the wallpaper back, also when another instance is running.
         if(launch)EnableSkin();
         using(var m=new Mutex(false,tag))
         using(var op=new EventWaitHandle(false,EventResetMode.AutoReset,tag+"_open"))
