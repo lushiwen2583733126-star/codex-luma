@@ -1,0 +1,39 @@
+{
+  "name": "codex-luma",
+  "version": "0.2.2",
+  "description": "Codex Luma：本机额度、Token、缓存和 API 参考费用分析，支持原生用量总览及会话侧栏。",
+  "author": {
+    "name": "Codex Luma"
+  },
+  "license": "MIT",
+  "keywords": [
+    "quota",
+    "rate limits",
+    "usage",
+    "cache hit",
+    "额度",
+    "用量",
+    "local analytics"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Codex Luma",
+    "shortDescription": "额度、用量与缓存命中面板",
+    "longDescription": "在侧栏打开Luma用量总览，或在会话旁打开会话面板：5 小时与每周额度双环、7 天匀速参考、按本机记录估算的剩余 Token、请求记录、缓存命中、热力图、模型分布和 API 参考价。数据只来自本机 ~/.codex 会话记录，额度估算方法参考 agy-powertools 2.20.23（MIT）。",
+    "developerName": "Codex Luma",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ],
+    "defaultPrompt": [
+      "我这周的 Codex 额度还够用吗？",
+      "打开Luma用量总览",
+      "这一轮周限额里我用了多少 Token，缓存命中怎么样？"
+    ],
+    "brandColor": "#6C5CE7",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg"
+  }
+}

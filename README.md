@@ -1,8 +1,20 @@
 # Codex Luma
 
-让 Codex 既好看，也让额度看得懂。
+在 Codex 内直接看懂额度、用量、上下文和缓存；按需开启桌面主题增强。
 
-Codex Luma 是面向 Windows Codex 桌面端的非官方社区辅助工具，把本地主题管理、桌面托盘监控、输入框用量展示和用量分析整合在一起。它不替代 Codex，不增加账户可用额度。
+Codex Luma 是面向 Windows Codex 桌面端的非官方社区辅助工具。现在包含两个可独立安装的模块：原生用量分析插件和可选托盘主题增强。它不替代 Codex，不增加账户可用额度。
+
+## 原生插件（推荐）
+
+[**Luma Native Plugin 0.2.2：安装及功能说明**](native-plugin/README.md)
+
+- Codex 左侧栏原生用量总览与会话侧边面板，不依赖桌面调试端口。
+- 五小时／每周额度、用量节奏和估算、Token 与缓存、模型及项目分布、热力图、请求记录、API 参考费用。
+- 在对话里通过本地 MCP 查询额度，支持本地设置；读取本机统计数据，不上传会话内容。
+- 与可选托盘版共享统计库，托盘运行时避免重复扫描与写库；插件可独立使用。
+- 自带中性月亮图案，不附带私人壁纸与真实账户数据。壁纸和输入框统计条由以下托盘模块提供。
+
+## 可选托盘主题模块（原有版本）
 
 ## 截图
 
@@ -24,7 +36,7 @@ Codex Luma 是面向 Windows Codex 桌面端的非官方社区辅助工具，把
 
 源码构建：在项目目录运行 `powershell -NoProfile -File .\build.ps1`。构建生成 `CodexLuma.exe` 和本机 `node.path`，不需要全局安装 npm 包。之后运行 `Codex.cmd` 或 `CodexLuma.exe --open`。托盘菜单可切换独立模式，打开主题管理页或恢复原生界面。若 Codex 正由普通入口运行，换肤模式会在检查本地回合空闲后询问是否正常重启；不要在正在执行任务时强制切换。
 
-`Start.cmd` 打开本地主题管理页，`Restore.cmd` 恢复原生界面。主题管理页支持导入自有授权素材；公开候选内仅提供新生成的中性默认主题。
+`Start.cmd` 打开本地主题管理页，`Restore.cmd` 恢复原生界面。主题管理页支持导入自有授权素材；公开版内仅提供新生成的中性默认主题。
 
 ## 隐私与安全边界
 
@@ -32,7 +44,7 @@ Codex Luma 是面向 Windows Codex 桌面端的非官方社区辅助工具，把
 - 本机账户读数可能来自其他设备，Token 估算存在误差；尤其是换账号、跨设备共享额度、延迟统计和定价变化。没有足够样本时会显示低置信度或缺少估计。
 - 换肤依赖 Codex 桌面端本机调试接口，监听 127.0.0.1，但同一电脑上的其他程序也可能访问。对调试端口有安全顾虑时使用独立模式。桌面内部接口、DOM 和数据库结构变化可能导致兼容性问题。
 - 主题服务器绑定 loopback，采用随机端口与请求校验。请勿将它或调试端口公开到网络。
-- 公开候选不包含私人壁纸、真实账户历史、凭据、个人配置、本机 Node 路径或备份；原私用版中临时 Skydive 促销试用查询已从公开候选移除（不再读取认证文件或直接调用该接口）。基础 Codex 用量监控保留。
+- 公开版不包含私人壁纸、真实账户历史、凭据、个人配置、本机 Node 路径或备份；原私用版中临时 Skydive 促销试用查询已从公开版移除（不再读取认证文件或直接调用该接口）。基础 Codex 用量监控保留。
 - 本项目不是 OpenAI 官方产品，与 OpenAI 无隶属或认可关系。
 
 ## 测试
@@ -49,4 +61,4 @@ Codex Luma 是面向 Windows Codex 桌面端的非官方社区辅助工具，把
 
 ## English
 
-Codex Luma is an unofficial Windows desktop companion for Codex, combining local themes, a tray quota monitor, in-composer statistics, historical token estimates, usage pacing and API-equivalent cost. No account data or personal wallpapers are distributed. Standalone mode does not enable the debug endpoint; in-app theming needs loopback debugging. Estimates are illustrative and compatibility depends on the Codex desktop version.
+Codex Luma is an unofficial Windows desktop companion: a native Codex usage analytics plugin with dashboard, session side panel, quota pacing, token/cache statistics and API-equivalent cost, plus an optional tray-based theme and composer enhancement. The two modules can be installed separately. No account data or personal wallpapers are distributed. Standalone mode does not enable the debug endpoint; in-app theming needs loopback debugging. Estimates are illustrative and compatibility depends on the Codex desktop version.

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="luma-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a497ff"/>
+      <stop offset="1" stop-color="#5a49d6"/>
+    </linearGradient>
+    <mask id="luma-moon">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="40.5" cy="24.5" r="14.5" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#luma-bg)"/>
+  <circle cx="29" cy="34" r="17.5" fill="#fff" mask="url(#luma-moon)"/>
+  <path d="M46 11.5l1.6 4.4 4.4 1.6-4.4 1.6L46 23.5l-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#fff"/>
+  <circle cx="51.5" cy="28" r="1.6" fill="#fff" opacity=".75"/>
+</svg>
